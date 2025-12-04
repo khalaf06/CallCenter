@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Data (don't include raw data in image)
+data/raw/
+data/processed/
+
+# MLflow (don't include experiments)
+mlruns/
+mlartifacts/
+
+# Jupyter
+*.ipynb
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Git
+.git/
+.gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Training results (only include final model)
+results/
+
+# Tests
+tests/
+*.pytest_cache/

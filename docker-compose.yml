@@ -1,0 +1,82 @@
+# ============================================
+# Services Definition
+# ============================================
+services:
+  
+  # ============================================
+  # Transformer Service (Port 8000)
+  # ============================================
+  transformer-service:
+    container_name: transformer-api
+    build:
+      context: .
+      dockerfile: ./api/transformer_service/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - callcenter-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # ============================================
+  # TF-IDF Service (Port 5000)
+  # ============================================
+  tfidf-service:
+    container_name: tfidf-api
+    build:
+      context: .
+      dockerfile: ./api/tfidf_service/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - callcenter-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  # ============================================
+  # Agent Service (Port 6000)
+  # ============================================
+  agent-service:
+    container_name: agent-api
+    build:
+      context: .
+      dockerfile: ./api/agent_service/Dockerfile
+    ports:
+      - "6000:6000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TRANSFORMER_SERVICE=http://transformer-service:8000
+      - TFIDF_SERVICE=http://tfidf-service:5000
+    networks:
+      - callcenter-network
+    depends_on:
+      - transformer-service
+      - tfidf-service
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:6000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  callcenter-network:
+    driver: bridge
